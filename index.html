@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI work log</title>
+<meta name="description" content="A monthly work log for tracking hours spent learning AI, styled like a pastel printable work-log sheet with a script title, a month bar and colored column headers. Each row has the date, the activity (taught by a cousin or self-study), start time, end time and total time. People add a session each day with a small form, edit or delete rows, and see monthly totals split by type. Also called a timesheet, hours tracker or study log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d1b1f);--ink:light-dark(#3d3a3f,#ece8ee);--mute:light-dark(#8a858d,#a59fa8);--line:light-dark(#d9d6db,#3e3a41);--rule:light-dark(#8d8990,#6d6870);--pink:light-dark(#f6b3b7,#8a4a50);--yel:light-dark(#f6e29a,#7d6a2c);--teal:light-dark(#bfe0d9,#3e6b63);--ora:light-dark(#fcd2a3,#8a5d2e);--lime:light-dark(#e9efb4,#5f6a2c);--pinkline:light-dark(#f3b6c8,#8a4a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Quicksand,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sheet{max-width:1000px;margin:0 auto;padding:28px 18px 48px}
+header{text-align:center}
+h1{font:400 clamp(48px,9vw,76px)/1 Sacramento,cursive;margin:0}
+.sub{font-size:13px;letter-spacing:.12em;color:var(--mute);margin:4px 0 22px}
+.months{display:flex;flex-wrap:wrap;align-items:center;border:2px solid var(--pinkline);padding:6px 8px;gap:2px}
+.months button{flex:1 0 auto;background:none;border:0;padding:8px 6px;min-height:40px;border-radius:999px;font-size:14px;letter-spacing:.06em;color:var(--ink);cursor:pointer}
+.months button.on{background:var(--pink);font-weight:700}
+.months button:focus-visible{outline:2px solid var(--ink)}
+.yr{display:flex;align-items:center;gap:4px;border-left:2px solid var(--pinkline);padding-left:8px;margin-left:4px}
+.yr span{font-size:15px;font-weight:700;min-width:3.2em;text-align:center}
+.yr button{flex:none;width:36px;padding:0}
+</style>
+<div class="sheet">
+<header>
+<h1>Work Log</h1>
+<div class="sub">- TRACK MONTHLY AI LEARNING -</div>
+</header>
+<nav class="months" id="months" aria-label="Month"></nav>
+
+<style>
+.totals{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.tot{flex:1 1 140px;padding:10px 14px;border-radius:4px}
+.tot b{display:block;font-size:26px;line-height:1.1}
+.tot span{font-size:13px}
+.t1{background:var(--teal)}.t2{background:var(--yel)}.t3{background:var(--lime)}
+</style>
+<div class="totals" id="totals">
+<div class="tot t1"><b id="tDante">0h</b><span>With Dante</span></div>
+<div class="tot t2"><b id="tOwn">0h</b><span>On my own</span></div>
+<div class="tot t3"><b id="tAll">0h</b><span>Total this month</span></div>
+</div>
+
+<style>
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th{font-weight:500;font-size:14px;letter-spacing:.08em;padding:11px 8px;text-transform:uppercase}
+th:nth-child(1){background:var(--pink)}th:nth-child(2){background:var(--yel)}th:nth-child(3){background:var(--teal)}th:nth-child(4){background:var(--ora)}th:nth-child(5){background:var(--lime)}th:nth-child(6){background:none;width:84px}
+thead tr{border-bottom:2px solid var(--rule)}
+td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle;height:48px}
+td:nth-child(1),td:nth-child(2),td:nth-child(3),td:nth-child(4){border-right:2px solid var(--rule)}
+td:nth-child(1),td:nth-child(3),td:nth-child(4),td:nth-child(5){text-align:center;white-space:nowrap}
+tbody tr:last-child td{border-bottom:2px solid var(--rule)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin-right:6px}
+.tag.dante{background:var(--teal)}.tag.own{background:var(--yel)}
+.note{color:var(--mute);font-size:14px}
+.open{color:var(--mute);font-style:italic}
+.acts{white-space:nowrap;text-align:right}
+.acts button{background:none;border:1px solid var(--line);border-radius:6px;width:36px;height:36px;cursor:pointer;font-size:14px}
+.acts button:hover{background:var(--line)}
+.empty td{color:var(--mute);text-align:center}
+#status{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:1.2em}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start!important;height:auto}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-size:12px;letter-spacing:.06em;color:var(--mute);text-transform:uppercase}.stack td:empty{display:none}.stack tbody tr:last-child td{border:0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<table class="stack">
+<thead><tr><th>Date</th><th>Activity</th><th>Start time</th><th>End time</th><th>Total time</th><th><span hidden>Edit</span></th></tr></thead>
+<tbody id="rows"><tr class="empty"><td colspan="6">Loading your log…</td></tr></tbody>
+</table>
+<p id="status"></p>
+
+<style>
+.add{margin-top:26px;border:2px solid var(--pinkline);padding:18px;border-radius:4px}
+.add h2{font:400 38px/1 Sacramento,cursive;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:4px}
+input,select{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.wide{grid-column:1/-1}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btns button{min-height:44px;padding:0 20px;border-radius:999px;border:0;font-weight:700;cursor:pointer}
+#save{background:var(--pink)}#cancel{background:var(--line)}
+#err{color:#c0392b;font-size:14px;margin:8px 0 0;min-height:1.2em}
+</style>
+<style>
+.edit{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.edit button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink)}
+.keybox{margin-top:12px;border:2px solid var(--pinkline);padding:16px;border-radius:4px}
+.keybox p{margin:0 0 10px;font-size:14px}
+.keybox .row{display:flex;flex-wrap:wrap;gap:10px}
+.keybox input{flex:1 1 260px}
+.keybox button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--pink);font-weight:700;cursor:pointer}
+body:not(.editing) .acts{display:none}
+body:not(.editing) th:last-child{display:none}
+</style>
+<div class="edit"><span id="mode">View only · updates automatically</span><button type="button" id="editBtn">Edit mode</button><button type="button" id="lockBtn" hidden>Lock (forget my key on this device)</button></div>
+<div class="keybox" id="keybox" hidden>
+<p>Paste your GitHub key to add sessions. It stays only in this browser and is never shown to anyone viewing the page.</p>
+<div class="row"><input type="password" id="token" placeholder="github_pat_..." autocomplete="off"><button type="button" id="tokenSave">Unlock</button></div>
+<p id="tokenErr" style="color:#c0392b;margin-top:8px"></p>
+</div>
+<form class="add" id="form" autocomplete="off" hidden>
+<h2 id="formTitle">Add today's session</h2>
+<div class="grid">
+<label>Date<input type="date" id="fDate" required></label>
+<label>Who<select id="fType"><option value="own">On my own</option><option value="dante">With Dante</option></select></label>
+<label>Start time<input type="time" id="fStart" required></label>
+<label>End time<input type="time" id="fEnd"></label>
+<label class="wide">What I worked on (optional)<input type="text" id="fNote" maxlength="200" placeholder="e.g. prompting basics, built a chatbot"></label>
+</div>
+<p id="err"></p>
+<div class="btns"><button type="submit" id="save">Add to log</button><button type="button" id="cancel" hidden>Cancel edit</button></div>
+<p class="note">Leave the end time empty if you're still going — edit the row when you stop.</p>
+</form>
+</div>
+
+<script>
+{
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+let year=now.getFullYear(),month=now.getMonth(),rows=[],sha=null,editId=null,busy=false;
+
+// Work out which GitHub repo this page lives in (owner.github.io/repo/)
+const OWNER=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
+const REPO=location.pathname.split('/').filter(Boolean)[0]||(OWNER?OWNER+'.github.io':'');
+const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/data.json`;
+const TKEY='aiWorkLog.ghToken';
+let token='';try{token=localStorage.getItem(TKEY)||''}catch(e){}
+
+const b64enc=str=>btoa(String.fromCharCode(...new TextEncoder().encode(str)));
+const b64dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const hdr=()=>{const h={Accept:'application/vnd.github+json'};if(token)h.Authorization='Bearer '+token;return h};
+
+const mins=(s,e)=>{if(!s||!e)return null;const[a,b]=s.split(':').map(Number),[c,d]=e.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m+=1440;return m};
+const fmtDur=m=>{if(m==null)return '';const h=Math.floor(m/60),r=m%60;return r?`${h}h ${r}m`:`${h}h`};
+const fmtHrs=m=>(Math.round(m/60*100)/100)+'h';
+const fmtT=t=>{if(!t)return '';let[h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${pad(m)} ${ap}`};
+const fmtD=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+
+function drawMonths(){
+  $('months').innerHTML=MON.map((m,i)=>`<button type="button" data-m="${i}" class="${i===month?'on':''}" aria-pressed="${i===month}">${m}</button>`).join('')+
+  `<div class="yr"><button type="button" id="yPrev" aria-label="Previous year">‹</button><span>${year}</span><button type="button" id="yNext" aria-label="Next year">›</button></div>`;
+}
+function draw(){
+  drawMonths();
+  const key=`${year}-${pad(month+1)}`;
+  const list=rows.filter(r=>r.date&&r.date.startsWith(key)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  let td=0,to=0;
+  list.forEach(r=>{const m=mins(r.start,r.end);if(m!=null){r.type==='dante'?td+=m:to+=m}});
+  $('tDante').textContent=fmtHrs(td);$('tOwn').textContent=fmtHrs(to);$('tAll').textContent=fmtHrs(td+to);
+  $('rows').innerHTML=list.length?list.map(r=>{
+    const m=mins(r.start,r.end);
+    return `<tr><td>${esc(fmtD(r.date))}</td><td><span class="tag ${r.type==='dante'?'dante':'own'}">${r.type==='dante'?'With Dante':'On my own'}</span>${r.note?`<span class="note">${esc(r.note)}</span>`:''}</td><td>${esc(fmtT(r.start))}</td><td>${r.end?esc(fmtT(r.end)):'<span class="open">in progress</span>'}</td><td>${esc(fmtDur(m))}</td><td class="acts"><button type="button" data-e="${esc(r.id)}" aria-label="Edit">✎</button> <button type="button" data-x="${esc(r.id)}" aria-label="Delete">✕</button></td></tr>`
+  }).join(''):`<tr class="empty"><td colspan="6">No sessions logged in ${MON[month]} ${year} yet.</td></tr>`;
+}
+
+async function fetchLog(){
+  if(busy)return;
+  try{
+    const r=await fetch(API+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});
+    if(!r.ok)throw new Error(r.status===404?'data.json not found in the repo':'GitHub said '+r.status);
+    const j=await r.json();sha=j.sha;
+    const data=JSON.parse(b64dec(j.content));
+    rows=Array.isArray(data)?data:[];
+    $('status').textContent='Last updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  }catch(e){
+    // Fallback: the copy GitHub Pages serves (may lag a minute)
+    try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});rows=await r.json();$('status').textContent=''}
+    catch(e2){$('status').textContent='Could not load the log: '+e.message}
+  }
+  if(editId&&!rows.some(r=>r.id===editId))resetForm();
+  draw();
+}
+
+async function saveLog(next,msg){
+  busy=true;
+  try{
+    // get the latest version first so nothing is overwritten
+    const g=await fetch(API+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});
+    if(!g.ok)throw new Error('GitHub said '+g.status+(g.status===401?' (key not valid)':''));
+    const cur=await g.json();
+    const latest=JSON.parse(b64dec(cur.content));
+    const merged=next(Array.isArray(latest)?latest:[]);
+    const p=await fetch(API,{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64enc(JSON.stringify(merged,null,2)+'\n'),sha:cur.sha})});
+    if(!p.ok){const t=await p.json().catch(()=>({}));throw new Error((t.message||('GitHub said '+p.status))+(p.status===403||p.status===404?' — check the key has Contents: Read and write on this repo':''))}
+    const res=await p.json();sha=res.content.sha;rows=merged;
+    $('status').textContent='Saved ✓ — your parents will see it on their next refresh.';
+    draw();return true;
+  }finally{busy=false}
+}
+
+function setMode(){
+  const on=!!token;
+  document.body.classList.toggle('editing',on);
+  $('form').hidden=!on;$('lockBtn').hidden=!on;$('editBtn').hidden=on;
+  $('mode').textContent=on?'Edit mode · changes save to the live site':'View only · updates automatically';
+  if(on)$('keybox').hidden=true;
+}
+
+$('months').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='yPrev')year--;else if(b.id==='yNext')year++;else if(b.dataset.m)month=+b.dataset.m;
+  draw();
+});
+$('editBtn').addEventListener('click',()=>{$('keybox').hidden=!$('keybox').hidden;if(!$('keybox').hidden)$('token').focus()});
+$('tokenSave').addEventListener('click',async()=>{
+  const t=$('token').value.trim();if(!t)return;
+  $('tokenErr').textContent='Checking…';
+  try{
+    const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}`,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+t}});
+    const j=await r.json();
+    if(!r.ok)throw new Error(r.status===401?'That key isn\u2019t valid.':'GitHub said '+r.status);
+    if(!j.permissions||!j.permissions.push)throw new Error('That key can\u2019t write to this repo. Give it Contents: Read and write.');
+    token=t;try{localStorage.setItem(TKEY,t)}catch(e){}
+    $('token').value='';$('tokenErr').textContent='';setMode();
+  }catch(e){$('tokenErr').textContent=e.message}
+});
+$('lockBtn').addEventListener('click',()=>{token='';try{localStorage.removeItem(TKEY)}catch(e){}resetForm();setMode()});
+
+function resetForm(){
+  editId=null;$('form').reset();$('fDate').value=today;
+  $('formTitle').textContent="Add today's session";$('save').textContent='Add to log';$('cancel').hidden=true;$('err').textContent='';
+}
+$('cancel').addEventListener('click',resetForm);
+
+$('rows').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!token)return;
+  if(b.dataset.e){
+    const r=rows.find(x=>x.id===b.dataset.e);if(!r)return;
+    editId=r.id;$('fDate').value=r.date;$('fType').value=r.type;$('fStart').value=r.start||'';$('fEnd').value=r.end||'';$('fNote').value=r.note||'';
+    $('formTitle').textContent='Edit session';$('save').textContent='Save changes';$('cancel').hidden=false;
+    $('form').scrollIntoView({behavior:'smooth',block:'center'});
+  }else if(b.dataset.x){
+    if(b.dataset.sure){
+      const id=b.dataset.x;
+      try{await saveLog(list=>list.filter(r=>r.id!==id),'Delete session');if(editId===id)resetForm()}
+      catch(err){$('status').textContent='Could not delete: '+err.message}
+    }else{b.dataset.sure='1';b.textContent='?';b.setAttribute('aria-label','Tap again to delete');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='✕';b.setAttribute('aria-label','Delete')}},3000)}
+  }
+});
+
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const rec={date:$('fDate').value,type:$('fType').value,start:$('fStart').value,end:$('fEnd').value||'',note:$('fNote').value.trim()};
+  if(!rec.date||!rec.start){$('err').textContent='Add a date and a start time.';return}
+  const id=editId||('s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  $('save').disabled=true;$('err').textContent='Saving…';
+  try{
+    await saveLog(list=>{const r={id,...rec};const i=list.findIndex(x=>x.id===id);if(i>=0)list[i]=r;else list.push(r);return list},(editId?'Edit':'Add')+' session '+rec.date);
+    const[y,m]=rec.date.split('-').map(Number);year=y;month=m-1;
+    resetForm();draw();
+  }catch(err){$('err').textContent='Could not save: '+err.message}
+  $('save').disabled=false;
+});
+
+resetForm();setMode();draw();fetchLog();
+setInterval(()=>{if(!document.hidden)fetchLog()},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchLog()});
+}
+</script>
+</body>
+</html>
